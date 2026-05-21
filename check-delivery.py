@@ -58,18 +58,14 @@ def robust_read_file(file_path: str) -> Optional[pd.DataFrame]:
             print(f"[!] Excel okuma hatası: {e}")
             return None
 
-    # CSV için olası Türkiye e-ticaret varyasyonları
     encodings = ['utf-8', 'utf-8-sig', 'utf-16', 'cp1254', 'iso-8859-9']
     separators = [',', ';', '\t']
 
     for enc in encodings:
         for sep in separators:
             try:
-                # Düşük bellek kullanımı için chunk kullanmadan tümünü dener
                 df = pd.read_csv(file_path, encoding=enc, sep=sep, engine='python')
                 
-                # Eğer doğru okuduysa, sütun sayısının 1'den büyük olmasını bekleriz 
-                # (yanlış ayırıcıda her şeyi tek sütuna yığar)
                 if len(df.columns) > 1 and 'Sipariş No' in df.columns:
                     print(f"[*] Dosya başarıyla çözümlendi (Format: {enc}, Ayırıcı: '{sep}')")
                     return df

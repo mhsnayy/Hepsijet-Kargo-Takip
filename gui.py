@@ -7,7 +7,6 @@ from tkinter import filedialog, messagebox
 from curl_cffi import requests
 from typing import Dict, Any, Optional
 
-# --- Senin Hepsijet Sınıfın (Değişmedi) ---
 class HepsijetTrackingService:
     BASE_URL = "https://website-backend.hepsijet.com/server/tms/webDeliveryTracking"
     def __init__(self):
@@ -40,7 +39,6 @@ class HepsijetTrackingService:
         last_transaction = package_info.get("lastTransaction", "Son işlem bilgisi yok")
         return f"{current_location} ({last_transaction})"
 
-# --- Fallback Okuma (Değişmedi) ---
 def robust_read_file(file_path: str) -> Optional[pd.DataFrame]:
     if file_path.endswith('.xlsx') or file_path.endswith('.xls'):
         try:
@@ -59,7 +57,6 @@ def robust_read_file(file_path: str) -> Optional[pd.DataFrame]:
                 continue
     return None
 
-# --- Arayüz Sınıfı ---
 class App(ctk.CTk):
     def __init__(self):
         super().__init__()
@@ -158,7 +155,6 @@ class App(ctk.CTk):
                 "Durum": durum
             })
 
-        # Sonuçları DataFrame'e çevirip kullanıcının seçtiği konuma Excel olarak kaydediyoruz
         result_df = pd.DataFrame(results)
         result_df.to_excel(output_file, index=False, engine='openpyxl')
         
