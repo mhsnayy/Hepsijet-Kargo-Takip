@@ -130,28 +130,36 @@ class App(ctk.CTk):
                 self.reset_ui()
                 return
 
+        # HAYALET SATIR ÇÖZÜMÜ (Data Cleansing)
+        # Kargo Takip Numarası 'NaN' olan veya boş bırakılan satırları toptan sil.
+        df['Kargo Takip Numarası'] = df['Kargo Takip Numarası'].astype(str).str.strip()
+        df = df[~df['Kargo Takip Numarası'].str.lower().isin(['nan', 'none', 'null', ''])]
+        
+        total_rows = len(df)
+        if total_rows == 0:
+            self.log("[!] İşlenecek geçerli satır bulunamadı. Dosyayı kontrol et.")
+            self.reset_ui()
+            return
+
         service = HepsijetTrackingService()
         results = []
-        total_rows = len(df)
-        self.log(f"[*] Toplam {total_rows} sipariş bulundu. Başlıyor...")
+        self.log(f"[*] Toplam {total_rows} GERÇEK sipariş bulundu. Başlıyor...")
 
-        for index, row in df.iterrows():
+        for index, (df_index, row) in enumerate(df.iterrows()):
             siparis_no = str(row['Sipariş No']).strip()
-            takip_no = str(row['Kargo Takip Numarası']).strip()
+            takip_no = str(row['Kargo Takip Numarası'])
 
-            if pd.isna(row['Kargo Takip Numarası']) or takip_no.lower() in ['nan', 'none', 'null', '']:
-                durum = "Kargo numarası yok"
-            else:
-                durum = service.get_status_message(takip_no)
-                time.sleep(random.uniform(0.5, 1.5))
+            durum = service.get_status_message(takip_no)
+            
+            # WAF için Jitter (sapma) süresini biraz genişlettim
+            time.sleep(random.uniform(1.0, 2.5))
 
             self.log(f"[{index + 1}/{total_rows}] {siparis_no} -> {durum}")
-            
             self.progress_bar.set((index + 1) / total_rows)
 
             results.append({
                 "Sipariş No": siparis_no,
-                "Kargo Takip Numarası": takip_no if durum != "Kargo numarası yok" else "-",
+                "Kargo Takip Numarası": takip_no,
                 "Durum": durum
             })
 
